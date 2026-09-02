@@ -6,7 +6,7 @@ description: |
     honeypot (SSH, HTTP o Telnet). Sirve como base para la correlación de
     reconocimiento multi-servicio (multiservice_recon_correlation.yml).
 references:
-    - https://github.com/__GH_USER__/honeytrap-multiservice
+    - https://github.com/gonzalodiascenzi/honeytrap-multiservice
     - https://attack.mitre.org/techniques/T1595/
 author: Gonzalo (lab honeytrap-multiservice)
 date: 2026-09-02

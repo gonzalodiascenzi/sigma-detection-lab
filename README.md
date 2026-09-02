@@ -1,6 +1,6 @@
 # sigma-detection-lab
 
-![tests](https://github.com/__GH_USER__/sigma-detection-lab/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/gonzalodiascenzi/sigma-detection-lab/actions/workflows/tests.yml/badge.svg)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
