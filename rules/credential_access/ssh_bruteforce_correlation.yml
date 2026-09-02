@@ -1,0 +1,25 @@
+title: Fuerza bruta SSH contra el honeypot (múltiples intentos, mismo origen)
+id: ad403515-2eae-4e69-b749-c6aa3cd8531b
+status: experimental
+description: |
+    Diez o más intentos de autenticación SSH contra el honeypot desde la
+    misma IP en una ventana de 5 minutos: consistente con un ataque de
+    fuerza bruta o password spraying automatizado (ej. herramientas tipo
+    hydra/medusa, o un botnet SSH tipo Mirai variantes).
+correlation:
+    type: event_count
+    rules:
+        - 8714506f-190d-4e8f-8759-75c38ee4aaf2
+    group-by:
+        - src_ip
+    timespan: 5m
+    condition:
+        gte: 10
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+author: Gonzalo (lab honeytrap-multiservice)
+date: 2026-09-02
+tags:
+    - attack.credential-access
+    - attack.t1110.001
+level: high

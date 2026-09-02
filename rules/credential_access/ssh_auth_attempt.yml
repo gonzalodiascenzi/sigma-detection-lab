@@ -1,0 +1,27 @@
+title: Intento de autenticación contra el honeypot SSH
+id: 8714506f-190d-4e8f-8759-75c38ee4aaf2
+status: experimental
+description: |
+    Se registró un intento de usuario/clave contra el servicio SSH del
+    honeypot (honeytrap-multiservice). Cualquier evento de este tipo ya es
+    sospechoso por definición: el honeypot no tiene usuarios legítimos.
+    Esta regla es la base de la correlación de fuerza bruta
+    (ssh_bruteforce_correlation.yml).
+references:
+    - https://github.com/<tu-usuario>/honeytrap-multiservice
+    - https://attack.mitre.org/techniques/T1110/
+author: Gonzalo (lab honeytrap-multiservice)
+date: 2026-09-02
+logsource:
+    product: honeytrap
+    service: ssh
+detection:
+    selection:
+        event_type: auth_attempt
+    condition: selection
+falsepositives:
+    - Escaneos automatizados de investigadores de seguridad (esperable en un honeypot)
+level: low
+tags:
+    - attack.credential-access
+    - attack.t1110

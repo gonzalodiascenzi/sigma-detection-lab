@@ -1,0 +1,24 @@
+title: Conexión entrante a un servicio del honeypot
+id: ed6a3574-f820-4122-a20e-6e9ba9e38b54
+status: experimental
+description: |
+    Cualquier conexión TCP entrante a uno de los servicios simulados del
+    honeypot (SSH, HTTP o Telnet). Sirve como base para la correlación de
+    reconocimiento multi-servicio (multiservice_recon_correlation.yml).
+references:
+    - https://github.com/<tu-usuario>/honeytrap-multiservice
+    - https://attack.mitre.org/techniques/T1595/
+author: Gonzalo (lab honeytrap-multiservice)
+date: 2026-09-02
+logsource:
+    product: honeytrap
+detection:
+    selection:
+        event_type: connection
+    condition: selection
+falsepositives:
+    - Cualquier conexión a un honeypot es, por diseño, digna de atención
+level: informational
+tags:
+    - attack.reconnaissance
+    - attack.t1595

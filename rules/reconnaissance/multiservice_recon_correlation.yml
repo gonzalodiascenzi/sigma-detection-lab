@@ -1,0 +1,29 @@
+title: Escaneo de múltiples servicios del honeypot desde el mismo origen
+id: e267fb96-4e3e-4f6c-9c86-85b47916440a
+status: experimental
+description: |
+    Una misma IP se conectó a 2 o más puertos/servicios distintos del
+    honeypot (SSH, HTTP, Telnet) en una ventana de 10 minutos. Este
+    patrón es típico de un escaneo de red automatizado (masscan, nmap,
+    zgrab) en vez de tráfico casual: un atacante/bot está mapeando qué
+    servicios responden en el host antes de decidir cómo atacarlo.
+correlation:
+    type: value_count
+    rules:
+        - ed6a3574-f820-4122-a20e-6e9ba9e38b54
+    group-by:
+        - src_ip
+    timespan: 10m
+    condition:
+        gte: 2
+        field: dst_port
+references:
+    - https://attack.mitre.org/techniques/T1595/001/
+    - https://attack.mitre.org/techniques/T1046/
+author: Gonzalo (lab honeytrap-multiservice)
+date: 2026-09-02
+tags:
+    - attack.reconnaissance
+    - attack.t1595.001
+    - attack.t1046
+level: medium

@@ -1,0 +1,26 @@
+title: Intento de login contra el panel HTTP falso del honeypot
+id: f4d06cad-ff1e-47bd-8da1-87e39584ddc1
+status: experimental
+description: |
+    Se registró un POST a /login con credenciales contra el panel de
+    administración falso servido por honeytrap-multiservice. Base de la
+    correlación de fuerza bruta HTTP (http_bruteforce_correlation.yml).
+references:
+    - https://github.com/<tu-usuario>/honeytrap-multiservice
+    - https://attack.mitre.org/techniques/T1110/
+author: Gonzalo (lab honeytrap-multiservice)
+date: 2026-09-02
+logsource:
+    product: honeytrap
+    service: http
+detection:
+    selection:
+        event_type: auth_attempt
+        path: /login
+    condition: selection
+falsepositives:
+    - Escaneos automatizados de investigadores de seguridad (esperable en un honeypot)
+level: low
+tags:
+    - attack.credential-access
+    - attack.t1110

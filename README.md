@@ -1,0 +1,117 @@
+# sigma-detection-lab
+
+Reglas [Sigma](https://sigmahq.io/) de detección, mapeadas a
+[MITRE ATT&CK](https://attack.mitre.org/), escritas específicamente
+contra el esquema de eventos que emite
+[`honeytrap-multiservice`](../honeytrap-multiservice) — pero reutilizables
+contra cualquier fuente que loguee campos similares (`event_type`,
+`src_ip`, `dst_port`, `username`, `password`, `path`, `command`).
+
+Incluye un harness de tests con [pySigma](https://github.com/SigmaHQ/pySigma)
+que valida la sintaxis de cada regla y convierte las reglas base a queries
+reales de Elasticsearch/Lucene, así que esto no es sólo YAML de ejemplo:
+son reglas que efectivamente parsean y compilan.
+
+## Reglas incluidas
+
+| Regla | Técnica ATT&CK | Nivel |
+|---|---|---|
+| `credential_access/ssh_auth_attempt.yml` | T1110 | low (base de correlación) |
+| `credential_access/ssh_bruteforce_correlation.yml` | T1110.001 | high |
+| `credential_access/http_auth_attempt.yml` | T1110 | low (base de correlación) |
+| `credential_access/http_bruteforce_correlation.yml` | T1110 | high |
+| `credential_access/telnet_default_credentials.yml` | T1078.001 | medium |
+| `reconnaissance/connection_event.yml` | T1595 | informational (base de correlación) |
+| `reconnaissance/multiservice_recon_correlation.yml` | T1595.001 / T1046 | medium |
+| `reconnaissance/http_sensitive_path_scan.yml` | T1595.002 | medium |
+| `execution/ssh_fake_shell_suspicious_command.yml` | T1059.004 / T1105 | critical |
+
+Las reglas `*_correlation.yml` usan el soporte de
+[Sigma Correlations](https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-correlation-rules-specification.md)
+(`type: event_count` / `value_count`) para detectar patrones que un único
+evento no muestra: fuerza bruta (muchos intentos, mismo origen, ventana
+corta) y reconocimiento multi-servicio (mismo origen tocando ≥2 puertos
+distintos del honeypot).
+
+## logsource "honeytrap"
+
+Estas reglas usan un `logsource` custom (`product: honeytrap`, opcionalmente
+`service: ssh|http|telnet`) que matchea 1:1 contra los campos que ya
+produce `honeytrap-multiservice`. Si indexás esos JSON Lines tal cual en
+Elasticsearch, las queries generadas funcionan sin necesidad de un
+pipeline de mapeo de campos adicional. Si tu SIEM usa otros nombres de
+campo, escribí un
+[processing pipeline](https://sigmahq.io/docs/digging-deeper/pipelines) de
+pySigma para traducirlos — no hace falta tocar las reglas.
+
+## Instalación
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Validar las reglas
+
+```bash
+python tools/validate_rules.py
+```
+
+Chequea: campos obligatorios presentes, ids únicos y con formato UUID
+válido, que pySigma pueda parsear todo el set, y que las reglas de
+correlación referencien ids que realmente existen.
+
+## Convertir a un backend real
+
+```bash
+python3 -c "
+from tools.load_rules import load_all_rules
+from sigma.rule import SigmaRule
+from sigma.collection import SigmaCollection
+from sigma.backends.elasticsearch import LuceneBackend
+
+coll = load_all_rules()
+base = SigmaCollection([r for r in coll.rules if isinstance(r, SigmaRule)])
+for q in LuceneBackend().convert(base):
+    print(q)
+"
+```
+
+> Nota: las reglas base que sólo alimentan una correlación (ej.
+> `ssh_auth_attempt.yml`) no se emiten como query independiente al
+> convertir — es el comportamiento esperado de Sigma: existen para ser
+> referenciadas, no para alertar por sí solas. La conversión de las
+> reglas de *correlación* en sí depende de que tu backend las soporte
+> (no todos los backends de pySigma implementan correlaciones todavía);
+> para Elasticsearch, evaluá el
+> [motor EQL/ES|QL](https://www.elastic.co/guide/en/elasticsearch/reference/current/eql.html)
+> o corré la lógica de ventana/conteo directamente en `threat-correlator`.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+## Estructura
+
+```
+rules/
+  credential_access/
+  reconnaissance/
+  execution/
+tools/
+  load_rules.py       # carga todo rules/ como un SigmaCollection
+  validate_rules.py    # lint + validación (usable en CI)
+tests/
+```
+
+## Cómo se integra con el resto de los proyectos
+
+- `honeytrap-multiservice`: es la fuente de eventos que estas reglas
+  esperan (mismo esquema de campos).
+- `threat-correlator`: puede usar la misma lógica de ventana/conteo que
+  las reglas de correlación de acá como referencia para su motor de
+  alertas, y enriquecer con lo que ve `ioc-aggregator`.

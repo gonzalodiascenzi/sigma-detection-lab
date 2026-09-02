@@ -1,0 +1,46 @@
+title: Comando post-explotación sospechoso en la shell falsa SSH del honeypot
+id: b7880262-67d0-46d0-a58a-f2c4685c16de
+status: experimental
+description: |
+    El atacante "entró" a la shell falsa del honeypot SSH (ver
+    ssh_service.py en honeytrap-multiservice) y tipeó un comando típico
+    de descarga/ejecución de payload, escalada de privilegios, o
+    reconocimiento post-compromiso. Como el honeypot siempre otorga
+    acceso cuando `ssh_allow_fake_shell` está habilitado, este evento
+    representa la etapa más avanzada y valiosa de intel que captura el
+    sensor: qué haría el atacante si realmente hubiera comprometido el
+    host.
+references:
+    - https://attack.mitre.org/techniques/T1059/004/
+    - https://attack.mitre.org/techniques/T1105/
+author: Gonzalo (lab honeytrap-multiservice)
+date: 2026-09-02
+logsource:
+    product: honeytrap
+    service: ssh
+detection:
+    selection:
+        event_type: command
+    download_or_exec:
+        command|contains:
+            - 'wget '
+            - 'curl '
+            - 'chmod +x'
+            - 'base64 -d'
+            - 'base64 --decode'
+            - '/tmp/'
+            - 'nc -e'
+            - 'ncat '
+            - 'python -c'
+            - 'perl -e'
+            - '>> /etc/crontab'
+            - 'echo "*/'
+    condition: selection and download_or_exec
+falsepositives:
+    - Ninguno esperado: no hay usuarios legítimos que deban ejecutar estos comandos en el honeypot
+level: critical
+tags:
+    - attack.execution
+    - attack.t1059.004
+    - attack.command-and-control
+    - attack.t1105

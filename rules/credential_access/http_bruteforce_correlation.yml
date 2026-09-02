@@ -1,0 +1,25 @@
+title: Fuerza bruta HTTP contra el panel falso del honeypot (mismo origen)
+id: d72599a0-4172-45bd-8eed-0289f7929736
+status: experimental
+description: |
+    Quince o más intentos de login HTTP contra el panel de administración
+    falso desde la misma IP en una ventana de 5 minutos: consistente con
+    fuerza bruta de credenciales o credential stuffing automatizado
+    (herramientas tipo hydra, o scripts custom).
+correlation:
+    type: event_count
+    rules:
+        - f4d06cad-ff1e-47bd-8da1-87e39584ddc1
+    group-by:
+        - src_ip
+    timespan: 5m
+    condition:
+        gte: 15
+references:
+    - https://attack.mitre.org/techniques/T1110/
+author: Gonzalo (lab honeytrap-multiservice)
+date: 2026-09-02
+tags:
+    - attack.credential-access
+    - attack.t1110
+level: high

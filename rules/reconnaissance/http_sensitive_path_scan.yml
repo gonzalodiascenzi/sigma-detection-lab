@@ -1,0 +1,37 @@
+title: Escaneo de rutas HTTP sensibles/típicas de vulnerability scanning
+id: c1f2a9de-3b6a-4a3e-9d6b-1a7b8e4c2f10
+status: experimental
+description: |
+    Un GET a una ruta que normalmente sólo pide un scanner de
+    vulnerabilidades o un bot buscando configuraciones/paneles mal
+    expuestos (archivos de entorno, repos git, endpoints de actuator,
+    paneles de administración conocidos, etc.), no un usuario real.
+references:
+    - https://attack.mitre.org/techniques/T1595/002/
+author: Gonzalo (lab honeytrap-multiservice)
+date: 2026-09-02
+logsource:
+    product: honeytrap
+    service: http
+detection:
+    selection:
+        event_type: http_request
+    sensitive_path:
+        path|contains:
+            - '/.env'
+            - '/.git/config'
+            - '/actuator/env'
+            - '/wp-login.php'
+            - '/wp-admin'
+            - '/.aws/credentials'
+            - '/phpmyadmin'
+            - '/server-status'
+            - '/.ssh/id_rsa'
+            - '/config.php.bak'
+    condition: selection and sensitive_path
+falsepositives:
+    - Prácticamente ninguno en un honeypot sin rutas reales de ese tipo
+level: medium
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
