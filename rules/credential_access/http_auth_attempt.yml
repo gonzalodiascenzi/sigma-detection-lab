@@ -6,7 +6,7 @@ description: |
     administración falso servido por honeytrap-multiservice. Base de la
     correlación de fuerza bruta HTTP (http_bruteforce_correlation.yml).
 references:
-    - https://github.com/<tu-usuario>/honeytrap-multiservice
+    - https://github.com/__GH_USER__/honeytrap-multiservice
     - https://attack.mitre.org/techniques/T1110/
 author: Gonzalo (lab honeytrap-multiservice)
 date: 2026-09-02

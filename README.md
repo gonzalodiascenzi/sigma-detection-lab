@@ -1,5 +1,9 @@
 # sigma-detection-lab
 
+![tests](https://github.com/__GH_USER__/sigma-detection-lab/actions/workflows/tests.yml/badge.svg)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+
 Reglas [Sigma](https://sigmahq.io/) de detección, mapeadas a
 [MITRE ATT&CK](https://attack.mitre.org/), escritas específicamente
 contra el esquema de eventos que emite
@@ -7,10 +11,36 @@ contra el esquema de eventos que emite
 contra cualquier fuente que loguee campos similares (`event_type`,
 `src_ip`, `dst_port`, `username`, `password`, `path`, `command`).
 
+Tercer proyecto de una serie de 4. Ver
+[el mapa completo de la serie](#cómo-se-integra-con-el-resto-de-los-proyectos)
+más abajo.
+
 Incluye un harness de tests con [pySigma](https://github.com/SigmaHQ/pySigma)
 que valida la sintaxis de cada regla y convierte las reglas base a queries
 reales de Elasticsearch/Lucene, así que esto no es sólo YAML de ejemplo:
 son reglas que efectivamente parsean y compilan.
+
+## Stack técnico
+
+| Componente | Tecnología |
+|---|---|
+| Lenguaje | Python 3.10+ |
+| Motor de reglas | [pySigma](https://github.com/SigmaHQ/pySigma) |
+| Backend de conversión | [pysigma-backend-elasticsearch](https://github.com/SigmaHQ/pySigma-backend-elasticsearch) |
+| Formato de reglas | YAML ([Sigma](https://sigmahq.io/) + [Sigma Correlations](https://github.com/SigmaHQ/sigma-specification)) |
+| Tests | pytest |
+| CI | GitHub Actions (`.github/workflows/tests.yml`) |
+
+### Arquitectura interna
+
+```mermaid
+flowchart TD
+    RULES["rules/**/*.yml"] --> LOADER["tools/load_rules.py"]
+    LOADER --> PYSIGMA["pySigma<br/>SigmaCollection"]
+    PYSIGMA --> VALIDATE["tools/validate_rules.py<br/>lint + ids únicos"]
+    PYSIGMA --> BACKEND["LuceneBackend<br/>(Elasticsearch)"]
+    BACKEND --> QUERIES["Queries Elasticsearch/Lucene"]
+```
 
 ## Reglas incluidas
 
@@ -95,6 +125,9 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+Corren automáticamente en cada push/PR vía GitHub Actions (ver badge
+arriba).
+
 ## Estructura
 
 ```
@@ -106,12 +139,44 @@ tools/
   load_rules.py       # carga todo rules/ como un SigmaCollection
   validate_rules.py    # lint + validación (usable en CI)
 tests/
+.github/workflows/tests.yml
 ```
+
+## Roadmap
+
+Ideas concretas para seguir sumando funcionalidad de a un commit por vez:
+ver [`ROADMAP.md`](ROADMAP.md).
 
 ## Cómo se integra con el resto de los proyectos
 
-- `honeytrap-multiservice`: es la fuente de eventos que estas reglas
-  esperan (mismo esquema de campos).
-- `threat-correlator`: puede usar la misma lógica de ventana/conteo que
-  las reglas de correlación de acá como referencia para su motor de
-  alertas, y enriquecer con lo que ve `ioc-aggregator`.
+```mermaid
+flowchart LR
+    subgraph HT["honeytrap-multiservice"]
+        LOG[("events.jsonl")]
+    end
+
+    subgraph IOC["ioc-aggregator"]
+        DB[("iocs.db")]
+    end
+
+    subgraph SDL["sigma-detection-lab (acá)"]
+        RULES["reglas Sigma<br/>+ MITRE ATT&CK"]
+    end
+
+    subgraph TC["threat-correlator"]
+        DET["detección + cruce con IOCs"]
+        ALERTS[("alerts.jsonl + report.md")]
+        DET --> ALERTS
+    end
+
+    LOG --> DET
+    DB -- "iocs.db" --> DET
+    RULES -. "misma lógica de detección" .-> DET
+```
+
+- [`honeytrap-multiservice`](../honeytrap-multiservice): es la fuente de
+  eventos que estas reglas esperan (mismo esquema de campos).
+- [`threat-correlator`](../threat-correlator): puede usar la misma lógica
+  de ventana/conteo que las reglas de correlación de acá como referencia
+  para su motor de alertas, y enriquecer con lo que ve
+  [`ioc-aggregator`](../ioc-aggregator).
