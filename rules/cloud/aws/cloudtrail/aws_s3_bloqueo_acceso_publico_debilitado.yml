@@ -1,0 +1,40 @@
+title: Bloqueo de acceso público de un bucket S3 debilitado
+id: 077520ae-91fa-4812-9db8-d7224dbe1584
+status: experimental
+description: |
+    Se borró o se aflojó el Block Public Access de un bucket. Es el paso
+    previo a dejarlo público, a propósito o por error. Misma lógica que la
+    regla de SigmaHQ aws_cloudtrail_bucket_block_public_access_weakened,
+    más el borrado completo de la configuración.
+references:
+    - https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/aws/cloudtrail/aws_cloudtrail_bucket_block_public_access_weakened.yml
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+author: Gonzalo (lab sigma-detection-lab)
+date: 2026-12-06
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_borrado:
+        eventSource: s3.amazonaws.com
+        eventName: DeleteBucketPublicAccessBlock
+    selection_cambio:
+        eventSource: s3.amazonaws.com
+        eventName: PutBucketPublicAccessBlock
+    selection_flojo_acls:
+        requestParameters.PublicAccessBlockConfiguration.BlockPublicAcls: 'false'
+    selection_flojo_ignorar_acls:
+        requestParameters.PublicAccessBlockConfiguration.IgnorePublicAcls: 'false'
+    selection_flojo_politica:
+        requestParameters.PublicAccessBlockConfiguration.BlockPublicPolicy: 'false'
+    selection_flojo_restringir:
+        requestParameters.PublicAccessBlockConfiguration.RestrictPublicBuckets: 'false'
+    selection_exito:
+        errorCode: null
+    condition: (selection_borrado or (selection_cambio and 1 of selection_flojo_*)) and selection_exito
+falsepositives:
+    - Buckets que se publican a propósito, con un cambio aprobado
+level: medium
+tags:
+    - attack.defense-impairment
+    - attack.t1686.001

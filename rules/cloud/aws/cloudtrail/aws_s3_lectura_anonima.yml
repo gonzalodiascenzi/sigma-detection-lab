@@ -1,0 +1,34 @@
+title: Lectura anónima de objetos S3
+id: fc18795b-3fc7-4fd3-a247-2879e287b48b
+status: experimental
+description: |
+    Alguien sin credenciales leyó o listó objetos de un bucket S3, y AWS se
+    lo permitió. Solo pasa si el bucket o el objeto quedaron públicos.
+    CloudTrail registra estas llamadas como eventos de datos con
+    userIdentity.accountId "anonymous".
+references:
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html
+    - https://attack.mitre.org/techniques/T1530/
+author: Gonzalo (lab sigma-detection-lab)
+date: 2026-12-06
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: s3.amazonaws.com
+        eventName:
+            - GetObject
+            - HeadObject
+            - ListObjects
+            - ListObjectsV2
+        userIdentity.accountId: anonymous
+    selection_exito:
+        errorCode: null
+    condition: selection and selection_exito
+falsepositives:
+    - Buckets públicos a propósito (sitios estáticos, descargas abiertas)
+level: high
+tags:
+    - attack.collection
+    - attack.t1530
