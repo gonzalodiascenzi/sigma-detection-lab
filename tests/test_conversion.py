@@ -33,3 +33,12 @@ def test_http_sensitive_path_query_contains_expected_terms():
     joined = "\n".join(queries)
     assert "event_type:http_request" in joined
     assert ".env" in joined
+
+
+def test_aws_cloudtrail_queries_contain_expected_terms():
+    queries = _convert_base_rules()
+    joined = "\n".join(queries)
+    assert "userIdentity.accountId:anonymous" in joined
+    assert "eventName:AuthorizeSecurityGroupIngress" in joined
+    assert "DeleteBucketPublicAccessBlock" in joined
+    assert "NOT _exists_:errorCode" in joined
