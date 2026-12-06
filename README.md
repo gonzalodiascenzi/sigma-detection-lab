@@ -55,6 +55,9 @@ flowchart TD
 | `reconnaissance/multiservice_recon_correlation.yml` | T1595.001 / T1046 | medium |
 | `reconnaissance/http_sensitive_path_scan.yml` | T1595.002 | medium |
 | `execution/ssh_fake_shell_suspicious_command.yml` | T1059.004 / T1105 | critical |
+| `cloud/aws/cloudtrail/aws_s3_lectura_anonima.yml` | T1530 | high |
+| `cloud/aws/cloudtrail/aws_s3_bloqueo_acceso_publico_debilitado.yml` | T1686.001 | medium |
+| `cloud/aws/cloudtrail/aws_ec2_ingreso_autorizado.yml` | T1190 | medium |
 
 Las reglas `*_correlation.yml` usan el soporte de
 [Sigma Correlations](https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-correlation-rules-specification.md)
@@ -73,6 +76,19 @@ pipeline de mapeo de campos adicional. Si tu SIEM usa otros nombres de
 campo, escribí un
 [processing pipeline](https://sigmahq.io/docs/digging-deeper/pipelines) de
 pySigma para traducirlos — no hace falta tocar las reglas.
+
+## logsource "aws / cloudtrail"
+
+Las reglas de `rules/cloud/aws/cloudtrail/` usan el logsource estándar de
+SigmaHQ (`product: aws`, `service: cloudtrail`) y los nombres de campo de
+CloudTrail tal cual (`eventSource`, `eventName`, `userIdentity.accountId`,
+`requestParameters.*`, `errorCode`). Sirven para convertir eventos de
+CloudTrail en señales sobre recursos y cruzarlas con hallazgos de postura
+(por ejemplo, los de Prowler). Hay herramientas que las leen sin pySigma,
+con un lector chico que solo entiende selecciones por campo, listas,
+`null`, los modificadores `contains`/`startswith`/`endswith` y condiciones
+con `and`/`or`/`not`/`1 of`/`all of`: conviene que las reglas de esta
+carpeta no salgan de ese subconjunto.
 
 ## Instalación
 
@@ -135,6 +151,7 @@ rules/
   credential_access/
   reconnaissance/
   execution/
+  cloud/aws/cloudtrail/
 tools/
   load_rules.py       # carga todo rules/ como un SigmaCollection
   validate_rules.py    # lint + validación (usable en CI)

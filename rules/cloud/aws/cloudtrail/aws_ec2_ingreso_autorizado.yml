@@ -1,0 +1,29 @@
+title: Regla de ingreso agregada a un security group
+id: 7b61491e-a598-487d-ba16-dc2863733785
+status: experimental
+description: |
+    Se abrió un puerto de entrada en un security group. Sobre un grupo que
+    ya tiene un hallazgo de postura (por ejemplo, SSH abierto a internet)
+    indica que alguien está tocando justo esa puerta. Versión acotada de
+    la regla de SigmaHQ aws_cloudtrail_security_group_change_ingress_egress:
+    solo aperturas de ingreso que AWS aceptó.
+references:
+    - https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/aws/cloudtrail/aws_cloudtrail_security_group_change_ingress_egress.yml
+author: Gonzalo (lab sigma-detection-lab)
+date: 2026-12-06
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: ec2.amazonaws.com
+        eventName: AuthorizeSecurityGroupIngress
+    selection_exito:
+        errorCode: null
+    condition: selection and selection_exito
+falsepositives:
+    - Altas de servicios nuevos que necesitan un puerto
+level: medium
+tags:
+    - attack.initial-access
+    - attack.t1190
